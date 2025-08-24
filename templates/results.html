@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Result Management</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addResultModal">
+        <i class="fas fa-plus"></i> Add Result
+    </button>
+</div>
+
+<!-- Filter Form -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">Filter Results</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('results') }}">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Class</label>
+                    <select class="form-select" name="class_id">
+                        <option value="">Select Class</option>
+                        {% for class in classes %}
+                        <option value="{{ class.id }}" {% if request.args.get('class_id')|int == class.id %}selected{% endif %}>
+                            {{ class.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Term</label>
+                    <select class="form-select" name="term">
+                        <option value="">Select Term</option>
+                        <option value="1st" {% if request.args.get('term') == '1st' %}selected{% endif %}>1st Term</option>
+                        <option value="2nd" {% if request.args.get('term') == '2nd' %}selected{% endif %}>2nd Term</option>
+                        <option value="3rd" {% if request.args.get('term') == '3rd' %}selected{% endif %}>3rd Term</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Session</label>
+                    <input type="text" class="form-control" name="session" 
+                           value="{{ request.args.get('session') }}" 
+                           placeholder="e.g., 2023/2024">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        {% if request.args.get('class_id') and request.args.get('term') and request.args.get('session') %}
+                        <a href="{{ url_for('results', calculate='true', class_id=request.args.get('class_id'), term=request.args.get('term'), session=request.args.get('session')) }}"
+                           class="btn btn-success">
+                            Calculate Positions
+                        </a>
+                        <a href="{{ url_for('report_cards', class_id=request.args.get('class_id'), term=request.args.get('term'), session=request.args.get('session')) }}"
+                           class="btn btn-info">
+                            <i class="fas fa-file-alt"></i> Generate Report Cards
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if request.args.get('class_id') and request.args.get('term') and request.args.get('session') %}
+<!-- Results Table -->
+<div class="card">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            Results for 
+            {% if selected_class %}
+                {{ selected_class.name }} - 
+            {% else %}
+                Class {{ request.args.get('class_id') }} -
+            {% endif %}
+            {{ request.args.get('term') }} Term {{ request.args.get('session') }}
+        </h5>
+        <span class="badge bg-primary rounded-pill">{{ results_data|length }} results</span>
+    </div>
+    <div class="card-body">
+        {% if results_data %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>CA Score</th>
+                        <th>Exam Score</th>
+                        <th>Total</th>
+                        <th>Position</th>
+                        <th>Class Avg</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result, student, subject in results_data %}
+                    <tr>
+                        <td>{{ student.first_name }} {{ student.last_name }}</td>
+                        <td>{{ subject.name }}</td>
+                        <td>{{ result.ca_score }}</td>
+                        <td>{{ result.exam_score }}</td>
+                        <td><strong>{{ result.total_score }}</strong></td>
+                        <td>
+                            {% if result.position %}
+                                {{ result.position }}{% if result.position == 1 %}st{% elif result.position == 2 %}nd{% elif result.position == 3 %}rd{% else %}th{% endif %}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.class_average %}
+                                {{ "%.1f"|format(result.class_average) }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-info">Edit</button>
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-clipboard-list fa-2x mb-2"></i>
+            <p>No results found for the selected filters.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<!-- Prompt to select filters -->
+<div class="card">
+    <div class="card-body text-center text-muted py-5">
+        <i class="fas fa-filter fa-3x mb-3"></i>
+        <h4>Select filters to view results</h4>
+        <p>Choose a class, term, and session to see student results.</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Add Result Modal -->
+<div class="modal fade" id="addResultModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Result</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('results') }}">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Student</label>
+                            <select class="form-select" name="student_id" required>
+                                <option value="">Select Student</option>
+                                {% for student in students %}
+                                <option value="{{ student.id }}">
+                                    {{ student.admission_number }} - {{ student.first_name }} {{ student.last_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Subject</label>
+                            <select class="form-select" name="subject_id" required>
+                                <option value="">Select Subject</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Term</label>
+                            <select class="form-select" name="term" required>
+                                <option value="">Select Term</option>
+                                <option value="1st">1st Term</option>
+                                <option value="2nd">2nd Term</option>
+                                <option value="3rd">3rd Term</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Session</label>
+                            <input type="text" class="form-control" name="session" 
+                                   placeholder="e.g., 2023/2024" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">CA Score</label>
+                            <input type="number" class="form-control" name="ca_score" 
+                                   min="0" max="30" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Exam Score</label>
+                            <input type="number" class="form-control" name="exam_score" 
+                                   min="0" max="70" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Total Score</label>
+                            <input type="number" class="form-control" readonly 
+                                   id="totalScorePreview">
+                            <div class="form-text">Calculated automatically (CA + Exam)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Result</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate total score preview
+    const caInput = document.querySelector('input[name="ca_score"]');
+    const examInput = document.querySelector('input[name="exam_score"]');
+    const totalPreview = document.getElementById('totalScorePreview');
+    
+    function calculateTotal() {
+        if (caInput.value && examInput.value) {
+            totalPreview.value = parseInt(caInput.value) + parseInt(examInput.value);
+        } else {
+            totalPreview.value = '';
+        }
+    }
+    
+    caInput.addEventListener('input', calculateTotal);
+    examInput.addEventListener('input', calculateTotal);
+});
+</script>
+
+<style>
+.table th {
+    font-weight: 600;
+    background: #f8f9fa;
+}
+
+.badge {
+    font-size: 0.75em;
+    padding: 0.4em 0.6em;
+}
+</style>
+{% endblock %}

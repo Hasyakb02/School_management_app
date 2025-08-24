@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Student Report Cards</h2>
+        <div>
+            <a href="{{ url_for('print_report_cards', class_id=request.args.get('class_id'), term=request.args.get('term'), session=request.args.get('session')) }}"
+               class="btn btn-success me-2" target="_blank">
+                <i class="fas fa-print"></i> Print All
+            </a>
+            <a href="{{ url_for('results') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Results
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        Showing report cards for <strong>{{ class_name }}</strong> - 
+        <strong>{{ term }} Term {{ session }}</strong>
+    </div>
+
+    <div class="row">
+        {% for data in report_data %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card report-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Report Card</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Student Photo and Info -->
+                    <div class="text-center mb-3">
+                        {% if data.student.photo %}
+                        <img src="{{ url_for('uploaded_student_photo', filename=data.student.photo) }}" 
+                             alt="{{ data.student.first_name }}" 
+                             class="student-photo-large mb-2">
+                        {% else %}
+                        <div class="no-photo-large mb-2">
+                            <i class="fas fa-user fa-3x"></i>
+                        </div>
+                        {% endif %}
+                        <h4>{{ data.student.first_name }} {{ data.student.last_name }}</h4>
+                        <p class="text-muted">
+                            Admission: {{ data.student.admission_number }}<br>
+                            Class: {{ class_name }}
+                        </p>
+                    </div>
+
+                    <!-- Academic Performance -->
+                    <div class="performance-summary text-center mb-3 p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="display-6 text-primary fw-bold">{{ "%.1f"|format(data.average_score) }}</div>
+                                <small>Average</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="display-6 text-success fw-bold">{{ data.total_score }}</div>
+                                <small>Total</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="display-6 text-warning fw-bold">
+                                    {% if data.position %}
+                                        {{ data.position }}{% if data.position == 1 %}st{% elif data.position == 2 %}nd{% elif data.position == 3 %}rd{% else %}th{% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </div>
+                                <small>Position</small>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-{% if data.overall_grade == 'A' %}success{% elif data.overall_grade == 'B' %}info{% elif data.overall_grade == 'C' %}warning{% elif data.overall_grade == 'D' %}secondary{% elif data.overall_grade == 'E' %}light text-dark{% else %}danger{% endif %} fs-6">
+                                Overall Grade: {{ data.overall_grade }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Subject Results -->
+                    <h6 class="border-bottom pb-2">Subject Results:</h6>
+                    <div class="subject-results">
+                        {% for grade in data.subject_grades %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                            <div>
+                                <strong>{{ grade.subject }}</strong>
+                            </div>
+                            <div class="text-end">
+                                <div>{{ grade.score }}/100</div>
+                                <span class="badge bg-{% if grade.grade == 'A' %}success{% elif grade.grade == 'B' %}info{% elif grade.grade == 'C' %}warning{% elif grade.grade == 'D' %}secondary{% elif grade.grade == 'E' %}light text-dark{% else %}danger{% endif %}">
+                                    {{ grade.grade }}
+                                </span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-muted text-center">No results available</p>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Grading Key -->
+                    <div class="mt-3 p-2 bg-light rounded">
+                        <small class="text-muted">
+                            <strong>Grading System:</strong><br>
+                            A: 70-100% | B: 60-69% | C: 50-59%<br>
+                            D: 45-49% | E: 40-44% | F: 0-39%
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="{{ url_for('print_report_cards', class_id=request.args.get('class_id'), term=request.args.get('term'), session=request.args.get('session'), student_id=data.student.id) }}"
+                       class="btn btn-sm btn-outline-primary" target="_blank">
+                        <i class="fas fa-print"></i> Print
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.student-photo-large {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #007bff;
+}
+
+.no-photo-large {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    background: #f8f9fa;
+}
+
+.report-card {
+    transition: transform 0.2s;
+    height: 100%;
+}
+
+.report-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.performance-summary {
+    border: 2px solid #e9ecef;
+}
+
+.subject-results {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.badge {
+    font-size: 0.75em;
+    padding: 0.4em 0.6em;
+}
+</style>
+{% endblock %}

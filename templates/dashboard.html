@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Dashboard</h2>
+    </div>
+</div>
+
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <i class="fas fa-users text-primary"></i>
+        <div class="number">{{ total_students }}</div>
+        <div class="label">Total Students</div>
+    </div>
+    
+    <div class="stat-card">
+        <i class="fas fa-chalkboard-teacher text-info"></i>
+        <div class="number">{{ total_teachers }}</div>
+        <div class="label">Total Teachers</div>
+    </div>
+    
+    <div class="stat-card">
+        <i class="fas fa-door-open text-success"></i>
+        <div class="number">{{ total_classes }}</div>
+        <div class="label">Classes</div>
+    </div>
+    
+    <div class="stat-card">
+        <i class="fas fa-book text-warning"></i>
+        <div class="number">{{ total_subjects }}</div>
+        <div class="label">Subjects</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Recent Activities</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-user-plus text-success me-2"></i>
+                            New student registered
+                        </div>
+                        <small class="text-muted">2 hours ago</small>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-chalkboard text-info me-2"></i>
+                            Results for Term 1 published
+                        </div>
+                        <small class="text-muted">1 day ago</small>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-book text-warning me-2"></i>
+                            Mathematics syllabus updated
+                        </div>
+                        <small class="text-muted">3 days ago</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('students') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-user-plus me-1"></i> Add Student
+                    </a>
+                    <a href="{{ url_for('results') }}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-chalkboard me-1"></i> Enter Results
+                    </a>
+                    <a href="{{ url_for('teachers') }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-chalkboard-teacher me-1"></i> Manage Teachers
+                    </a>
+                    <a href="{{ url_for('subjects') }}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-book me-1"></i> Manage Subjects
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
